@@ -40,6 +40,14 @@ class CollectionsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers
     Set(1, 2, 3, 4).map(uf.find) should have size 1
   }
 
+  it should "attach the shallower tree under the deeper one" in {
+    val uf = UnionFind(Set(1, 2, 3))
+    uf.union(1, 2)
+    val root = uf.find(1)
+    uf.union(3, 1) should be(true)
+    uf.find(3) should be(root)
+  }
+
   "memoize" should "compute each argument only once" in {
     var calls  = 0
     val square = memoize { (n: Int) => calls += 1; n * n }

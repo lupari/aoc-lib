@@ -67,6 +67,17 @@ class NumbersSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     an[IllegalArgumentException] should be thrownBy Rational(1, 2).toInt
   }
 
+  "Equation" should "combine repeated terms and drop zero coefficients" in {
+    Equation(5)("x" -> 1, "x" -> 2, "y" -> 0) should be(Equation(Map("x" -> Rational(3)), Rational(5)))
+  }
+
+  it should "subtract term by term" in {
+    // (x + 2y = 4) - (x + z = 1) gives 2y - z = 3
+    Equation(4)("x" -> 1, "y" -> 2) - Equation(1)("x" -> 1, "z" -> 1) should be(
+      Equation(3)("y" -> 2, "z" -> -1)
+    )
+  }
+
   "LinearSystem" should "solve a determined system" in {
     // x + y = 3, x - y = 1
     solve(Seq(Equation(3)("x" -> 1, "y" -> 1), Equation(1)("x" -> 1, "y" -> -1))) should be(

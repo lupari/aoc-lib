@@ -27,6 +27,13 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     dfs('a')(edges).toSet should be(Set('a', 'b', 'c', 'd'))
   }
 
+  it should "visit a node only once even when it is queued twice" in {
+    var expanded = List.empty[Char]
+    val graph    = Map('a' -> List('b', 'c'), 'b' -> List('c'), 'c' -> Nil)
+    dfs('a') { n => expanded = n :: expanded; graph(n) }.toSet should be(Set('a', 'b', 'c'))
+    expanded.sorted should be(List('a', 'b', 'c'))
+  }
+
   it should "handle long chains without overflowing the stack" in {
     dfs(0)(n => if n < 100000 then List(n + 1) else Nil).size should be(100001)
   }

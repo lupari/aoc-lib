@@ -20,6 +20,19 @@ class GridSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
 
   "toIntGrid" should "read digits" in {
     "12\n34".toIntGrid(Point(1, 1)) should be(4)
+    "12\n34".toList.toIntGrid should be("12\n34".toIntGrid)
+  }
+
+  "has" should "tell whether a point is on the grid" in {
+    "ab\ncd".toGrid.has(Point(1, 1)) should be(true)
+    "ab\ncd".toGrid.has(Point(2, 0)) should be(false)
+  }
+
+  "printGrid" should "print the rows, filling gaps with the default" in {
+    val grid = Map(Point(0, 0) -> 'a', Point(2, 1) -> 'b')
+    val out  = java.io.ByteArrayOutputStream()
+    Console.withOut(out)(grid.printGrid('.', _.toUpper))
+    out.toString.linesIterator.toList should be(List("A..", "..B"))
   }
 
   "keyOf" should "find where a value is" in {
@@ -39,6 +52,10 @@ class GridSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     " ^A\n<v>".positionsOf(!_.isWhitespace) should be(
       Map('^' -> Point(1, 0), 'A' -> Point(2, 0), '<' -> Point(0, 1), 'v' -> Point(1, 1), '>' -> Point(2, 1))
     )
+  }
+
+  it should "include every character by default" in {
+    "a\n b".positionsOf() should be(Map('a' -> Point(0, 0), ' ' -> Point(0, 1), 'b' -> Point(1, 1)))
   }
 
   "Input" should "read a resource as a string, lines or grid" in {

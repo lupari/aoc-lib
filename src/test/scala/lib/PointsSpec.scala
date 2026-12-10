@@ -13,6 +13,31 @@ class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     Point(2, 3).cross(Point(4, 5)) should be(-2)
   }
 
+  it should "step in named directions, by one or more" in {
+    val p = Point(5, 5)
+    (p.left(), p.right(2), p.above(), p.below(3)) should be(
+      (Point(4, 5), Point(7, 5), Point(5, 4), Point(5, 8))
+    )
+    (p.upleft(), p.upright(), p.downleft(), p.downright(2)) should be(
+      (Point(4, 4), Point(6, 4), Point(4, 6), Point(7, 7))
+    )
+    p.directions.map(_(1)).toSet should be(p.surroundings.toSet)
+  }
+
+  it should "compare componentwise" in {
+    Point(1, 2) <= Point(1, 3) should be(true)
+    Point(1, 2) <= Point(0, 3) should be(false)
+    Point(1, 2) >= Point(1, 1) should be(true)
+    // inside the box from the origin to the given corner
+    Point(2, 3) <=> Point(4, 4) should be(true)
+    Point(-1, 3) <=> Point(4, 4) should be(false)
+    Point(5, 3) <=> Point(4, 4) should be(false)
+  }
+
+  it should "print as x,y" in {
+    Point(3, -1).mkString should be("3,-1")
+  }
+
   it should "measure manhattan and chessboard distances" in {
     Point(3, -4).manhattan() should be(7)
     Point(1, 1).manhattan(Point(4, 5)) should be(7)
@@ -37,6 +62,8 @@ class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   it should "name the direction to a point in line with it" in {
     Point(0, 0).directionTo(Point(0, -3)) should be(Some('N'))
     Point(0, 0).directionTo(Point(2, 0)) should be(Some('E'))
+    Point(0, 0).directionTo(Point(0, 1)) should be(Some('S'))
+    Point(0, 0).directionTo(Point(-5, 0)) should be(Some('W'))
     Point(0, 0).directionTo(Point(1, 1)) should be(None)
   }
 
@@ -64,6 +91,12 @@ class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   "Dir" should "move forward in its direction" in {
     Dir(Point(0, 0), 'N').forward(2) should be(Dir(Point(0, -2), 'N'))
     Dir(Point(0, 0), 'R').forward() should be(Dir(Point(1, 0), 'R'))
+    Dir(Point(0, 0), 'S').forward(3) should be(Dir(Point(0, 3), 'S'))
+    Dir(Point(0, 0), 'D').forward() should be(Dir(Point(0, 1), 'D'))
+    Dir(Point(0, 0), 'W').forward() should be(Dir(Point(-1, 0), 'W'))
+    Dir(Point(0, 0), 'L').forward(2) should be(Dir(Point(-2, 0), 'L'))
+    Dir(Point(0, 0), 'E').forward() should be(Dir(Point(1, 0), 'E'))
+    Dir(Point(0, 0), 'U').forward() should be(Dir(Point(0, -1), 'U'))
   }
 
   it should "turn by degrees in both compass and URDL notation" in {
@@ -71,11 +104,14 @@ class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     Dir(Point(0, 0), 'N').turn(-90).dir should be('W')
     Dir(Point(0, 0), 'U').turn(180).dir should be('D')
     Dir(Point(0, 0), 'L').turn(270).dir should be('D')
+    Dir(Point(1, 1), 'N').turn('W') should be(Dir(Point(1, 1), 'W'))
+    an[IllegalArgumentException] should be thrownBy Dir(Point(0, 0), 'N').turn(45)
   }
 
   it should "turn and move with rotate" in {
     Dir(Point(0, 0), 'U').rotate(clockwise = true, n = 2) should be(Dir(Point(2, 0), 'R'))
     Dir(Point(0, 0), 'U').rotate('L') should be(Dir(Point(0, 0), 'L'))
+    Dir(Point(0, 0), 'N').rotate() should be(Dir(Point(0, 0), 'E'))
   }
 
   "Box" should "iterate its points and check containment" in {

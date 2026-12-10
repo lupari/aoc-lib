@@ -15,6 +15,7 @@ class ParsersSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     AST.eval(AST.parse("1 + 2 * 3")(usual)) should be(7L)
     AST.eval(AST.parse("(1 + 2) * 3")(usual)) should be(9L)
     AST.eval(AST.parse("8 - 3 - 2")(usual)) should be(3L)
+    AST.eval(AST.parse("8 / 2 / 2")(usual)) should be(2L)
   }
 
   it should "evaluate strictly left to right when every operator is equal" in {
