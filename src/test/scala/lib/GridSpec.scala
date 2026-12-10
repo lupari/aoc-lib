@@ -64,3 +64,8 @@ class GridSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     Input("sample.txt").asGrid should be("ab\ncd".toGrid)
     Input("digits.txt").asIntGrid(Point(0, 1)) should be(3)
   }
+
+  it should "drop line breaks at the end but keep other whitespace" in {
+    Input("trailing.txt").asString should be("  a\r\nb")
+    Input("trailing.txt").asList should be(List("  a", "b"))
+  }
