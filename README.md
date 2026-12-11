@@ -11,14 +11,15 @@ In `build.sbt`:
 
 ```scala
 resolvers += "jitpack" at "https://jitpack.io"
-libraryDependencies += "com.github.lupari" % "aoc-lib" % "1.0.0"
+libraryDependencies += "com.github.lupari" % "aoc-lib" % "2.0.0"
 ```
 
 Note the single `%`: the artifact has no `_3` suffix.
 
 ## Contents
 
-Everything lives in the `lib` package.
+Everything lives in the `aoclib` package (`lib` before 2.0.0), for example
+`import aoclib.Graphs.bfs`.
 
 | Object | What's in it |
 |---|---|

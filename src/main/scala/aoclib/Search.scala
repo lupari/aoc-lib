@@ -1,4 +1,4 @@
-package lib
+package aoclib
 
 import scala.annotation.tailrec
 import scala.collection.mutable

@@ -1,8 +1,8 @@
-package lib
+package aoclib
 
-import lib.GridExtensions.*
-import lib.Points.Point
-import lib.StringExtensions.*
+import aoclib.GridExtensions.*
+import aoclib.Points.Point
+import aoclib.StringExtensions.*
 import org.scalatest.*
 
 class GridSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

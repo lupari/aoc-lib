@@ -1,6 +1,6 @@
-package lib
+package aoclib
 
-import lib.GridExtensions.*
+import aoclib.GridExtensions.*
 import scala.io.Source
 import scala.util.Using
 

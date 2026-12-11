@@ -1,4 +1,4 @@
-package lib
+package aoclib
 
 import scala.annotation.targetName
 import scala.math.Integral.Implicits._

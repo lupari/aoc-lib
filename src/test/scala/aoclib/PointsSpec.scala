@@ -1,6 +1,6 @@
-package lib
+package aoclib
 
-import lib.Points.*
+import aoclib.Points.*
 import org.scalatest.*
 
 class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

@@ -1,4 +1,4 @@
-package lib
+package aoclib
 
 object Numbers:
   def leftPad(l: Int, s: String, c: Char = '0'): String = List.fill(l - s.length)(c).mkString + s

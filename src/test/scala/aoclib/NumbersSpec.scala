@@ -1,7 +1,7 @@
-package lib
+package aoclib
 
-import lib.LinearSystem.{Equation, solve}
-import lib.NumberExtensions.*
+import aoclib.LinearSystem.{Equation, solve}
+import aoclib.NumberExtensions.*
 import org.scalatest.*
 
 class NumbersSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

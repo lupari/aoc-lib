@@ -1,6 +1,6 @@
-package lib
+package aoclib
 
-import lib.Points.Point
+import aoclib.Points.Point
 
 object StringExtensions:
   extension (s: String)

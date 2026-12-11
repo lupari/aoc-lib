@@ -1,8 +1,8 @@
-package lib
+package aoclib
 
-import lib.IteratorExtensions.*
-import lib.MapExtensions.*
-import lib.Search.*
+import aoclib.IteratorExtensions.*
+import aoclib.MapExtensions.*
+import aoclib.Search.*
 import org.scalatest.*
 
 class CollectionsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

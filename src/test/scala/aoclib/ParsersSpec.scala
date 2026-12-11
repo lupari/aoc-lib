@@ -1,6 +1,6 @@
-package lib
+package aoclib
 
-import lib.Parsers.*
+import aoclib.Parsers.*
 import org.scalatest.*
 
 class ParsersSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

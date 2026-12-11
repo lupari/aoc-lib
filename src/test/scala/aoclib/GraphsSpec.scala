@@ -1,8 +1,8 @@
-package lib
+package aoclib
 
-import lib.Graphs.*
-import lib.GridExtensions.*
-import lib.Points.Point
+import aoclib.Graphs.*
+import aoclib.GridExtensions.*
+import aoclib.Points.Point
 import org.scalatest.*
 
 class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:

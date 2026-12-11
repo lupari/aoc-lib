@@ -1,4 +1,4 @@
-package lib
+package aoclib
 
 // Exact fraction, always stored in lowest terms with a positive denominator
 case class Rational private (num: BigInt, den: BigInt):
