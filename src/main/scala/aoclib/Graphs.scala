@@ -97,7 +97,10 @@ object Graphs:
   // Shared by aStar and dijkstra: always expand the open node with the lowest cost + estimate.
   // The open set maps each priority to the nodes waiting at it. A node may be queued several
   // times; stale copies are skipped once the node is closed.
-  def bestFirst[A](start: A)(nf: A => Set[(A, Int)])(hf: A => Long)(ef: A => Boolean): Explored[A] =
+  // Edge weights may be of any integral type, Int or Long; costs are always Longs.
+  def bestFirst[A, W](start: A)(nf: A => Set[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
+      weight: Integral[W]
+  ): Explored[A] =
     @tailrec
     def helper(
         open: SortedMap[Long, List[(A, Long)]],
@@ -116,7 +119,8 @@ object Graphs:
               else if ef(node) then Explored(cost, predecessors, Some(node -> c))
               else
                 val better = nf(node).toList.collect {
-                  case (n, w) if c + w < cost.getOrElse(n, Long.MaxValue) => n -> (c + w)
+                  case (n, w) if c + weight.toLong(w) < cost.getOrElse(n, Long.MaxValue) =>
+                    n -> (c + weight.toLong(w))
                 }
                 val pushed = better.foldLeft(popped) { case (q, (n, nc)) =>
                   val p = nc + hf(n)

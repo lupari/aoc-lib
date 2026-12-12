@@ -119,6 +119,14 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     explored.found.map((node, _) => explored.pathTo(node)) should be(Some(List('a', 'c', 'b', 'd')))
   }
 
+  it should "take Long weights beyond the range of Int" in {
+    val far: Map[Char, Set[(Char, Long)]] =
+      Map('a' -> Set('b' -> 3000000000L, 'c' -> 1L), 'b' -> Set(), 'c' -> Set('b' -> 3000000000L))
+    bestFirst('a')(far)(_ => 0L)(_ => false).cost should be(
+      Map('a' -> 0L, 'b' -> 3000000000L, 'c' -> 1L)
+    )
+  }
+
   "floodfill" should "fill only the region the start belongs to" in {
     val grid = "..#..\n..#..\n..#..".toGrid
     val left = floodfill(Point(0, 0), _.neighbors)(p => grid.get(p).contains('.'))
