@@ -83,8 +83,8 @@ object Graphs:
       helper(Queue(start), Map(start -> 0), Map.empty)
 
   // What a best-first search found: the cheapest known cost to each node, how it was reached,
-  // and the first node that satisfied the goal (if any)
-  case class Explored[A](cost: Map[A, Long], predecessors: Map[A, A], found: Option[(A, Long)]):
+  // and the first node that satisfied the goal (if any). Costs are of the type of the weights.
+  case class Explored[A, W](cost: Map[A, W], predecessors: Map[A, A], found: Option[(A, W)]):
     // Reconstruct the path by backtracking from the end node
     def pathTo(node: A): List[A] =
       @tailrec
@@ -97,17 +97,19 @@ object Graphs:
   // Shared by aStar and dijkstra: always expand the open node with the lowest cost + estimate.
   // The open set maps each priority to the nodes waiting at it. A node may be queued several
   // times; stale copies are skipped once the node is closed.
-  // Edge weights may be of any integral type, Int or Long; costs are always Longs.
+  // Edge weights may be of any integral type, such as Int or Long, and costs add up in that
+  // type. Priorities (cost + estimate) are Longs.
   def bestFirst[A, W](start: A)(nf: A => Set[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
       weight: Integral[W]
-  ): Explored[A] =
+  ): Explored[A, W] =
+    import weight.{mkNumericOps, mkOrderingOps}
     @tailrec
     def helper(
-        open: SortedMap[Long, List[(A, Long)]],
-        cost: Map[A, Long],
+        open: SortedMap[Long, List[(A, W)]],
+        cost: Map[A, W],
         predecessors: Map[A, A],
         closed: Set[A]
-    ): Explored[A] =
+    ): Explored[A, W] =
       open.headOption match
         case None => Explored(cost, predecessors, None)
         case Some((priority, bucket)) =>
@@ -119,11 +121,10 @@ object Graphs:
               else if ef(node) then Explored(cost, predecessors, Some(node -> c))
               else
                 val better = nf(node).toList.collect {
-                  case (n, w) if c + weight.toLong(w) < cost.getOrElse(n, Long.MaxValue) =>
-                    n -> (c + weight.toLong(w))
+                  case (n, w) if cost.get(n).forall(c + w < _) => n -> (c + w)
                 }
                 val pushed = better.foldLeft(popped) { case (q, (n, nc)) =>
-                  val p = nc + hf(n)
+                  val p = nc.toLong + hf(n)
                   q.updated(p, (n, nc) :: q.getOrElse(p, Nil))
                 }
                 helper(
@@ -133,29 +134,37 @@ object Graphs:
                   closed + node
                 )
 
-    helper(SortedMap(hf(start) -> List(start -> 0L)), Map(start -> 0L), Map.empty, Set.empty)
+    val zero = weight.zero
+    helper(SortedMap(hf(start) -> List(start -> zero)), Map(start -> zero), Map.empty, Set.empty)
 
+  // Weights may be of any integral type, such as Int or Long; the estimate and the cost are Longs
   object aStar:
-    def apply[A](start: A, goal: A)(nf: A => Set[(A, Int)])(hf: A => Long): Option[Long] =
+    def apply[A, W: Integral](
+        start: A,
+        goal: A
+    )(nf: A => Set[(A, W)])(hf: A => Long): Option[Long] =
       apply(start)(nf)(hf)(_ == goal)
 
     // for when the goal is a condition rather than a single known state
-    def apply[A](start: A)(nf: A => Set[(A, Int)])(hf: A => Long)(ef: A => Boolean): Option[Long] =
-      bestFirst(start)(nf)(hf)(ef).found.map((_, cost) => cost)
+    def apply[A, W](start: A)(nf: A => Set[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
+        weight: Integral[W]
+    ): Option[Long] =
+      bestFirst(start)(nf)(hf)(ef).found.map((_, cost) => weight.toLong(cost))
 
-  // Dijkstra is best-first search without an estimate
+  // Dijkstra is best-first search without an estimate. Weights may be of any integral type, such
+  // as Int or Long, and costs are of the same type.
   object dijkstra:
-    def apply[A](start: A)(nf: A => Set[(A, Int)])(
+    def apply[A, W: Integral](start: A)(nf: A => Set[(A, W)])(
         ef: A => Boolean
-    ): (Map[A, Int], Option[(A, Int)]) =
+    ): (Map[A, W], Option[(A, W)]) =
       val explored = bestFirst(start)(nf)(_ => 0L)(ef)
-      (explored.cost.view.mapValues(_.toInt).toMap, explored.found.map((n, c) => n -> c.toInt))
+      (explored.cost, explored.found)
 
-    def search[A](start: A)(nf: A => Set[(A, Int)])(
+    def search[A, W: Integral](start: A)(nf: A => Set[(A, W)])(
         ef: A => Boolean
-    ): Option[(Int, List[A])] =
+    ): Option[(W, List[A])] =
       val explored = bestFirst(start)(nf)(_ => 0L)(ef)
-      explored.found.map((n, c) => (c.toInt, explored.pathTo(n)))
+      explored.found.map((n, c) => (c, explored.pathTo(n)))
 
   object floodfill:
     def apply[A](start: A, nf: A => Iterable[A])(ff: A => Boolean): Set[A] =

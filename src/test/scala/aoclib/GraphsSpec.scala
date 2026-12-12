@@ -76,6 +76,10 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     bfs.search('a')(edges)(_ == 'e') should be(None)
   }
 
+  // Like weighted, but every weight is a billion times larger, beyond the range of Int
+  val far: Map[Char, Set[(Char, Long)]] =
+    weighted.view.mapValues(_.map((n, w) => n -> w * 1000000000L)).toMap
+
   "dijkstra" should "find the cheapest path, not the shortest" in {
     dijkstra.search('a')(weighted)(_ == 'd') should be(Some((6, List('a', 'c', 'b', 'd'))))
   }
@@ -88,6 +92,13 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     dijkstra('a')(weighted)(_ == 'e') should be(
       (Map('a' -> 0, 'b' -> 5, 'c' -> 2, 'd' -> 6), None)
     )
+  }
+
+  it should "take Long weights and give Long costs" in {
+    dijkstra('a')(far)(_ == 'e') should be(
+      (Map('a' -> 0L, 'b' -> 5000000000L, 'c' -> 2000000000L, 'd' -> 6000000000L), None)
+    )
+    dijkstra.search('a')(far)(_ == 'd') should be(Some((6000000000L, List('a', 'c', 'b', 'd'))))
   }
 
   "aStar" should "agree with dijkstra when the heuristic is zero" in {
@@ -114,17 +125,13 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     aStar('a', 'e')(weighted)(_ => 0L) should be(None)
   }
 
+  it should "take Long weights" in {
+    aStar('a', 'd')(far)(_ => 0L) should be(Some(6000000000L))
+  }
+
   "bestFirst" should "rebuild the path to the goal" in {
     val explored = bestFirst('a')(weighted)(_ => 0L)(_ == 'd')
     explored.found.map((node, _) => explored.pathTo(node)) should be(Some(List('a', 'c', 'b', 'd')))
-  }
-
-  it should "take Long weights beyond the range of Int" in {
-    val far: Map[Char, Set[(Char, Long)]] =
-      Map('a' -> Set('b' -> 3000000000L, 'c' -> 1L), 'b' -> Set(), 'c' -> Set('b' -> 3000000000L))
-    bestFirst('a')(far)(_ => 0L)(_ => false).cost should be(
-      Map('a' -> 0L, 'b' -> 3000000000L, 'c' -> 1L)
-    )
   }
 
   "floodfill" should "fill only the region the start belongs to" in {
