@@ -1,5 +1,5 @@
 name         := "aoc-lib"
-version      := "3.0.0"
+version      := "3.1.0"
 scalaVersion := "3.7.4"
 
 scalacOptions += "-deprecation"

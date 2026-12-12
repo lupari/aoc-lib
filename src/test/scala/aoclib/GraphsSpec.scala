@@ -103,6 +103,15 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
     dijkstra.search('a')(far)(_ == 'd') should be(Some((6000000000L, List('a', 'c', 'b', 'd'))))
   }
 
+  it should "take neighbors as any collection, such as a List" in {
+    dijkstra('a')(weighted.view.mapValues(_.toList).toMap)(_ == 'd')._2 should be(Some(('d', 6)))
+  }
+
+  it should "use the cheapest edge when a neighbor is listed more than once" in {
+    val parallel = Map('a' -> List('b' -> 3, 'b' -> 7), 'b' -> Nil)
+    dijkstra('a')(parallel)(_ => false)._1 should be(Map('a' -> 0, 'b' -> 3))
+  }
+
   "aStar" should "agree with dijkstra when the heuristic is zero" in {
     aStar('a', 'd')(weighted)(_ => 0L) should be(Some(6L))
   }

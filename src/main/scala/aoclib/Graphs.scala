@@ -100,7 +100,7 @@ object Graphs:
   // times; stale copies are skipped once the node is closed.
   // Edge weights may be of any integral type, such as Int or Long, and costs add up in that
   // type. Priorities (cost + estimate) are Longs.
-  def bestFirst[A, W](start: A)(nf: A => Set[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
+  def bestFirst[A, W](start: A)(nf: A => Iterable[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
       weight: Integral[W]
   ): Explored[A, W] =
     import weight.{mkNumericOps, mkOrderingOps}
@@ -121,7 +121,9 @@ object Graphs:
               if closed(node) then helper(popped, cost, predecessors, closed)
               else if ef(node) then Explored(cost, predecessors, Some(node -> c))
               else
-                val better = nf(node).toList.collect {
+                // A neighbor listed more than once counts with its cheapest edge
+                val cheapest = nf(node).groupMapReduce(_._1)(_._2)(weight.min)
+                val better = cheapest.toList.collect {
                   case (n, w) if cost.get(n).forall(c + w < _) => n -> (c + w)
                 }
                 val pushed = better.foldLeft(popped) { case (q, (n, nc)) =>
@@ -143,11 +145,11 @@ object Graphs:
     def apply[A, W: Integral](
         start: A,
         goal: A
-    )(nf: A => Set[(A, W)])(hf: A => Long): Option[Long] =
+    )(nf: A => Iterable[(A, W)])(hf: A => Long): Option[Long] =
       apply(start)(nf)(hf)(_ == goal)
 
     // for when the goal is a condition rather than a single known state
-    def apply[A, W](start: A)(nf: A => Set[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
+    def apply[A, W](start: A)(nf: A => Iterable[(A, W)])(hf: A => Long)(ef: A => Boolean)(using
         weight: Integral[W]
     ): Option[Long] =
       bestFirst(start)(nf)(hf)(ef).found.map((_, cost) => weight.toLong(cost))
@@ -155,13 +157,13 @@ object Graphs:
   // Dijkstra is best-first search without an estimate. Weights may be of any integral type, such
   // as Int or Long, and costs are of the same type.
   object dijkstra:
-    def apply[A, W: Integral](start: A)(nf: A => Set[(A, W)])(
+    def apply[A, W: Integral](start: A)(nf: A => Iterable[(A, W)])(
         ef: A => Boolean
     ): (Map[A, W], Option[(A, W)]) =
       val explored = bestFirst(start)(nf)(_ => 0L)(ef)
       (explored.cost, explored.found)
 
-    def search[A, W: Integral](start: A)(nf: A => Set[(A, W)])(
+    def search[A, W: Integral](start: A)(nf: A => Iterable[(A, W)])(
         ef: A => Boolean
     ): Option[(W, List[A])] =
       val explored = bestFirst(start)(nf)(_ => 0L)(ef)
