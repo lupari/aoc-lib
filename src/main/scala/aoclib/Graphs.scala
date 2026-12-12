@@ -8,10 +8,11 @@ object Graphs:
     // provides all nodes accessible from start, does not keep track of paths
     def apply[A](start: A)(nf: A => Iterable[A]): Iterable[A] =
       @tailrec
-      def helper(stack: List[A], seen: Set[A]): Set[A] = stack match
-        case h :: t if seen.contains(h) => helper(t, seen)
-        case h :: t                     => helper(nf(h).filterNot(seen).toList ++ t, seen + h)
-        case Nil                        => seen
+      def helper(stack: List[A], seen: Set[A]): Set[A] =
+        stack match
+          case h :: t if seen.contains(h) => helper(t, seen)
+          case h :: t                     => helper(nf(h).filterNot(seen).toList ++ t, seen + h)
+          case Nil                        => seen
 
       helper(List(start), Set.empty)
 

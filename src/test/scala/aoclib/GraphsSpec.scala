@@ -30,7 +30,9 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   it should "visit a node only once even when it is queued twice" in {
     var expanded = List.empty[Char]
     val graph    = Map('a' -> List('b', 'c'), 'b' -> List('c'), 'c' -> Nil)
-    dfs('a') { n => expanded = n :: expanded; graph(n) }.toSet should be(Set('a', 'b', 'c'))
+    dfs('a') { n =>
+      expanded = n :: expanded; graph(n)
+    }.toSet should be(Set('a', 'b', 'c'))
     expanded.sorted should be(List('a', 'b', 'c'))
   }
 
@@ -137,7 +139,14 @@ class GraphsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   "floodfill" should "fill only the region the start belongs to" in {
     val grid = "..#..\n..#..\n..#..".toGrid
     val left = floodfill(Point(0, 0), _.neighbors)(p => grid.get(p).contains('.'))
-    left should be(Set(Point(0, 0), Point(1, 0), Point(0, 1), Point(1, 1), Point(0, 2), Point(1, 2)))
+    left should be(Set(
+      Point(0, 0),
+      Point(1, 0),
+      Point(0, 1),
+      Point(1, 1),
+      Point(0, 2),
+      Point(1, 2)
+    ))
   }
 
   it should "be empty when the start itself doesn't qualify" in {

@@ -68,7 +68,10 @@ class NumbersSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   }
 
   "Equation" should "combine repeated terms and drop zero coefficients" in {
-    Equation(5)("x" -> 1, "x" -> 2, "y" -> 0) should be(Equation(Map("x" -> Rational(3)), Rational(5)))
+    Equation(5)("x" -> 1, "x" -> 2, "y" -> 0) should be(Equation(
+      Map("x" -> Rational(3)),
+      Rational(5)
+    ))
   }
 
   it should "subtract term by term" in {

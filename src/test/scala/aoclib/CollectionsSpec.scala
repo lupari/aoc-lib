@@ -49,14 +49,16 @@ class CollectionsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers
   }
 
   "memoize" should "compute each argument only once" in {
-    var calls  = 0
-    val square = memoize { (n: Int) => calls += 1; n * n }
+    var calls = 0
+    val square = memoize { (n: Int) =>
+      calls += 1; n * n
+    }
     List(3, 3, 4, 3).map(square) should be(List(9, 9, 16, 9))
     calls should be(2)
   }
 
   "Cycles" should "find where a sequence starts repeating and how long the loop is" in {
-    val f       = (x: Int) => (x * x + 1) % 255
+    val f            = (x: Int) => (x * x + 1) % 255
     val (lambda, mu) = Cycles.brent(f, 3)
     // brute force: the first value seen twice starts the cycle
     val seq            = Iterator.iterate(3)(f).take(1000).toList

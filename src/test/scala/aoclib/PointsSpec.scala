@@ -75,7 +75,12 @@ class PointsSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
   }
 
   "Line" should "list the points of horizontal, vertical and diagonal lines" in {
-    Line(Point(0, 0), Point(3, 0)).points should be(Set(Point(0, 0), Point(1, 0), Point(2, 0), Point(3, 0)))
+    Line(Point(0, 0), Point(3, 0)).points should be(Set(
+      Point(0, 0),
+      Point(1, 0),
+      Point(2, 0),
+      Point(3, 0)
+    ))
     Line(Point(2, 2), Point(2, 0)).points should be(Set(Point(2, 2), Point(2, 1), Point(2, 0)))
     Line(Point(0, 0), Point(2, 2)).points should be(Set(Point(0, 0), Point(1, 1), Point(2, 2)))
   }

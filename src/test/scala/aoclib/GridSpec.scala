@@ -50,7 +50,13 @@ class GridSpec extends flatspec.AnyFlatSpec with matchers.should.Matchers:
 
   "positionsOf" should "give the position of each wanted character" in {
     " ^A\n<v>".positionsOf(!_.isWhitespace) should be(
-      Map('^' -> Point(1, 0), 'A' -> Point(2, 0), '<' -> Point(0, 1), 'v' -> Point(1, 1), '>' -> Point(2, 1))
+      Map(
+        '^' -> Point(1, 0),
+        'A' -> Point(2, 0),
+        '<' -> Point(0, 1),
+        'v' -> Point(1, 1),
+        '>' -> Point(2, 1)
+      )
     )
   }
 
